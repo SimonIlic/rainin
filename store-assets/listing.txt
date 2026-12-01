@@ -1,0 +1,20 @@
+We can't stop the rain, we can stop you from getting soaked.
+
+This app answers a simple question you have every morning: Will it rain during your commute?
+To do so, it shows the next 12 hours of precipitation on a 12-hour clock face, and tells you when it starts or stops.
+
+The ring around the screen is a 12-hour clock with a block for every 5 minutes. Blocks turn blue where rain is expected, darker for heavier rain, and the yellow dot marks now. The middle tells you what matters: when the rain starts, when it stops, or that it stays dry. Rain in X minutes.
+
+- Radar nowcast based on rain radar data for the next 2 hours (Europe), forecast for the rest of the 12 hours (worldwide)
+- Refreshes every 5 minutes while open
+- Light, medium and heavy rain in shades of blue, dithered on black-and-white Pebbles
+- Light and dark themes, or Auto: dark after sunset
+- Your current location, or a fixed place (a town or coordinates)
+- No account, no API key
+- Every Pebble: Classic, Steel, Time, Time Steel, Time Round, Pebble 2, Pebble 2 Duo, Pebble Time 2 and Pebble Round 2
+
+Data: radar nowcast by Buienalarm. Weather data by Open-Meteo.com (CC BY 4.0).
+
+Credits: the dial follows Halcyon by freakified. Weather icons from Pebble's SDK and PebbleOS.
+
+Privacy: to fetch the forecast, your phone sends your location (rounded to about 1 km) to Open-Meteo, and to Buienalarm (Infoplaza) when you're in Europe. A fixed place is looked up with Open-Meteo's geocoder. Rainin itself doesn't collect or store anything off your phone.

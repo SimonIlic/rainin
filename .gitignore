@@ -10,3 +10,7 @@ LAUNCH_CHECKLIST.md
 store-assets/listing.md
 store-assets/final/screenshot-sheet.png
 .claude/
+# Store-asset pipeline (renders store-assets/final/); kept local
+store-assets/mockups.html
+store-assets/export.sh
+store-assets/screenshots/
