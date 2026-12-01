@@ -1,0 +1,12 @@
+build/
+.lock-waf*
+node_modules/
+*.pbw
+.DS_Store
+.claude/settings.local.json
+
+# Local working notes and tooling, not part of the public repo
+LAUNCH_CHECKLIST.md
+store-assets/listing.md
+store-assets/final/screenshot-sheet.png
+.claude/

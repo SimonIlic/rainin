@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rainin store assets</title>
+<style>
+  :root {
+    --bg: #f4f2ee; --ink: #1d1d1f; --muted: #6b6b70; --panel: #ffffff; --line: #dedad3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg: #1b1b1d; --ink: #f2f2f2; --muted: #a0a0a6; --panel: #262628; --line: #3a3a3d; }
+  }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  h2 { font-size: 19px; margin: 40px 0 4px; border-top: 1px solid var(--line); padding-top: 24px; }
+  h3 { font-size: 15px; margin: 0 0 6px; }
+  p.lede, p.note { color: var(--muted); margin: 0 0 16px; max-width: 760px; }
+  .row { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  .card p { color: var(--muted); margin: 8px 0 0; font-size: 13px; max-width: 520px; }
+  .sizes { display: flex; gap: 16px; align-items: flex-end; }
+  .sizes figure { margin: 0; text-align: center; font-size: 12px; color: var(--muted); }
+  svg, img { display: block; image-rendering: pixelated; }
+  .scroll { overflow-x: auto; max-width: 100%; }
+  .shots { display: flex; flex-wrap: wrap; gap: 10px; }
+  .shots figure { margin: 0; font-size: 11px; color: var(--muted); text-align: center; }
+  .label { font-weight: 600; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Rainin: store asset mockups</h1>
+  <p class="lede">These are drafts to pick from before making the final files. The icons are shown at their exact store size (80×80 and 144×144) and enlarged ×3. The banners are 720×320 at 1×. The screenshots are real emulator captures from the demo scenarios.</p>
+
+  <h2>Icons</h2>
+  <p class="note">The store asks for a small 80×80 and a large 144×144 icon. All three concepts build on the in-app 25×25 menu icon: a square ruler bezel with a rain block on it, and a drop in the middle.</p>
+  <div class="row" id="icons"></div>
+
+  <h2>Banners</h2>
+  <p class="note">720×320, shown at the top of the listing. Rebble says it's required for watchapps.</p>
+  <div id="banners"></div>
+
+  <h2>Screenshots</h2>
+  <p class="note">These are captured with <code>--no-correction</code>, which gives the true Pebble palette rather than the muted look of the emulator's display simulation. Up to 5 per platform. A suggested set: <i>rain soon</i>, <i>raining now</i>, <i>rain later</i>, <i>dark theme</i>, <i>clear</i>.</p>
+  <div id="shots"></div>
+</main>
+
+<script>
+// Pebble 64-colour palette entries used by the app
+const C = {
+  orange: '#FFAA00', blue1: '#00AAFF', blue2: '#0055FF', blue3: '#0000AA',
+  cobalt: '#0055AA', navy: '#000055', yellow: '#FFFF00', dgray: '#555555',
+  lgray: '#AAAAAA', white: '#FFFFFF', black: '#000000', babyblue: '#AAAAFF', picton: '#55AAFF'
+};
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function svg(w, h, scale) {
+  return el('svg', { width: w * scale, height: h * scale, viewBox: `0 0 ${w} ${h}`, 'shape-rendering': 'crispEdges' });
+}
+
+// Halcyon-style ruler bezel around a rectangle. Time runs clockwise from
+// 12 o'clock at top-centre, 3 hours per side; a corner square belongs to the
+// side that starts there (top side starts at 10:30 in the top-left corner).
+// rain: [[fromMin, toMin, level 0..2], ...] in minutes after 12 o'clock.
+function bezel(g, x, y, w, h, t, o) {
+  o = o || {};
+  const ring = o.ring || C.orange, stroke = o.stroke || C.black;
+  const blues = o.blues || [C.blue1, C.blue2, C.blue3];
+  const sw = o.sw == null ? 2 : o.sw;
+  el('rect', { x, y, width: w, height: h, fill: ring }, g);
+  // a point at minute m (dial), on the ring's centre line -> side + rect pieces
+  function pieces(m0, m1) {
+    // shift so 0 = 10:30 (top-left corner), 180 min per side
+    const out = [];
+    let a = ((m0 + 90) % 720 + 720) % 720, b = a + (m1 - m0);
+    while (a < b) {
+      const side = Math.floor(a / 180) % 4, sideEnd = (Math.floor(a / 180) + 1) * 180;
+      const e = Math.min(b, sideEnd);
+      const f0 = (a % 180) / 180, f1 = (e - Math.floor(a / 180) * 180) / 180;
+      const L = side % 2 === 0 ? w - t : h - t; // length a side owns
+      let r;
+      if (side === 0) r = [x + f0 * L, y, (f1 - f0) * L, t];                      // top, L->R
+      if (side === 1) r = [x + w - t, y + f0 * L, t, (f1 - f0) * L];              // right, T->B
+      if (side === 2) r = [x + w - f1 * L, y + h - t, (f1 - f0) * L, t];          // bottom, R->L
+      if (side === 3) r = [x, y + h - f1 * L, t, (f1 - f0) * L];                  // left, B->T
+      r.side = side; out.push(r);
+      a = e;
+    }
+    return out;
+  }
+  for (const [m0, m1, lv] of (o.rain || [])) {
+    for (const r of pieces(m0, m1)) {
+      el('rect', { x: r[0], y: r[1], width: r[2], height: r[3], fill: blues[lv] }, g);
+    }
+    // black edges where a shower starts and ends
+    for (const m of [m0, m1]) {
+      const r = pieces(m, m + 0.001)[0];
+      if (r.side % 2 === 0) el('rect', { x: r[0] - sw / 2, y: r[1], width: sw, height: t, fill: stroke }, g);
+      else el('rect', { x: r[0], y: r[1] - sw / 2, width: t, height: sw, fill: stroke }, g);
+    }
+  }
+  // hour pips on the inner edge
+  if (o.pips !== false) {
+    const pl = o.pipLen || Math.max(2, Math.round(t * 0.3)), pw = o.pipW || Math.max(1, sw);
+    for (let hr = 0; hr < 12; hr++) {
+      const m = hr * 60, r = pieces(m, m + 0.001)[0];
+      const main = hr % 3 === 0, len = main ? pl * 1.4 : pl;
+      if (r.side % 2 === 1) { // vertical side
+        const xx = r[0] < x + w / 2 ? r[0] + t - len : r[0];
+        el('rect', { x: xx, y: r[1] - pw / 2, width: len, height: pw, fill: main ? stroke : (o.pipMinor || stroke) }, g);
+      } else {
+        const yy = r[1] < y + h / 2 ? r[1] + t - len : r[1];
+        el('rect', { x: r[0] - pw / 2, y: yy, width: pw, height: len, fill: main ? stroke : (o.pipMinor || stroke) }, g);
+      }
+    }
+  }
+  // outlines
+  el('rect', { x: x + sw / 2, y: y + sw / 2, width: w - sw, height: h - sw, fill: 'none', stroke, 'stroke-width': sw }, g);
+  el('rect', { x: x + t - sw / 2, y: y + t - sw / 2, width: w - 2 * t + sw, height: h - 2 * t + sw,
+    fill: o.card || C.white, stroke, 'stroke-width': sw }, g);
+  // "now" sun
+  if (o.now != null) {
+    const r = pieces(o.now, o.now + 0.001)[0];
+    const cx = r.side % 2 === 1 ? r[0] + t / 2 : r[0], cy = r.side % 2 === 1 ? r[1] : r[1] + t / 2;
+    el('circle', { cx, cy, r: t * 0.36, fill: o.sun || C.yellow, stroke, 'stroke-width': Math.max(1, sw * 0.75), 'shape-rendering': 'geometricPrecision' }, g);
+  }
+}
+
+function drop(g, cx, cy, s, fill, stroke, sw) {
+  const d = `M0,-1 C0.3,-0.55 0.62,-0.18 0.62,0.24 A0.62,0.62 0 0 1 -0.62,0.24 C-0.62,-0.18 -0.3,-0.55 0,-1 Z`;
+  el('path', { d, fill, stroke: stroke || 'none', 'stroke-width': (sw || 0) / s, 'stroke-linejoin': 'round',
+    transform: `translate(${cx} ${cy}) scale(${s})`, 'shape-rendering': 'geometricPrecision' }, g);
+}
+function cloudRain(g, cx, cy, s, o) {
+  const k = el('g', { transform: `translate(${cx} ${cy}) scale(${s})`, 'shape-rendering': 'geometricPrecision' }, g);
+  const d = 'M-0.78,0.18 A0.26,0.26 0 0 1 -0.62,-0.28 A0.4,0.4 0 0 1 0.12,-0.48 A0.32,0.32 0 0 1 0.58,-0.2 A0.24,0.24 0 0 1 0.78,0.18 Z';
+  el('path', { d, fill: o.cloud, stroke: o.stroke, 'stroke-width': o.sw / s, 'stroke-linejoin': 'round' }, k);
+  for (const [dx, dy] of [[-0.42, 0.42], [0, 0.42], [0.42, 0.42], [-0.21, 0.72], [0.21, 0.72]]) {
+    el('line', { x1: dx + 0.06, y1: dy - 0.1, x2: dx - 0.06, y2: dy + 0.1, stroke: o.drops, 'stroke-width': o.dw / s, 'stroke-linecap': 'round' }, k);
+  }
+}
+
+/* ---------------- Icons ---------------- */
+const ICONS = [
+  { name: 'A · Ruler + drop', note: 'A direct step up from the menu icon: orange Halcyon ring, a shower on the top edge just after "now", and a blue drop on the white card. Reads well at 80px.',
+    draw(g, S) {
+      const t = Math.round(S * 0.15);
+      bezel(g, 0, 0, S, S, t, { rain: [[20, 150, 1], [150, 200, 2]], now: 10, sw: S > 100 ? 3 : 2, pipLen: Math.round(t * 0.32) });
+      drop(g, S / 2, S / 2 + S * 0.05, S * 0.27, C.blue2, C.black, S > 100 ? 3 : 2);
+    } },
+  { name: 'B · Ruler + cloud', note: 'Same ring, with the app\'s own cloud-and-rain look on the card. Closer to what you see on the watch, but busier at 80px.',
+    draw(g, S) {
+      const t = Math.round(S * 0.15);
+      bezel(g, 0, 0, S, S, t, { rain: [[20, 150, 1], [150, 200, 2]], now: 10, sw: S > 100 ? 3 : 2, pipLen: Math.round(t * 0.32) });
+      cloudRain(g, S / 2, S / 2 - S * 0.03, S * 0.32, { cloud: C.white, stroke: C.black, sw: S > 100 ? 4 : 3, drops: C.blue2, dw: S > 100 ? 5 : 4 });
+    } },
+  { name: 'C · Night', note: 'Concept A in the dark theme: grey ring, navy card and a light-blue drop. Stands out among the many white icons in the store.',
+    draw(g, S) {
+      const t = Math.round(S * 0.15);
+      bezel(g, 0, 0, S, S, t, { ring: C.dgray, card: C.navy, rain: [[20, 150, 1], [150, 200, 2]], now: 10, sw: S > 100 ? 3 : 2, pipLen: Math.round(t * 0.32), pipMinor: C.black });
+      drop(g, S / 2, S / 2 + S * 0.05, S * 0.27, C.picton, C.white, S > 100 ? 3 : 2);
+    } },
+];
+const iconsEl = document.getElementById('icons');
+for (const ic of ICONS) {
+  const card = document.createElement('div'); card.className = 'card';
+  card.innerHTML = `<h3>${ic.name}</h3>`;
+  const sizes = document.createElement('div'); sizes.className = 'sizes';
+  for (const [S, scale, lab] of [[80, 1, '80 · 1×'], [144, 1, '144 · 1×'], [80, 3, '80 · 3×']]) {
+    const f = document.createElement('figure');
+    const s = svg(S, S, scale); ic.draw(s, S); s.dataset.export = `icon-${ic.name[0]}-${S}`;
+    f.appendChild(s); f.appendChild(Object.assign(document.createElement('figcaption'), { textContent: lab }));
+    sizes.appendChild(f);
+  }
+  card.appendChild(sizes);
+  card.appendChild(Object.assign(document.createElement('p'), { textContent: ic.note }));
+  iconsEl.appendChild(card);
+}
+
+/* ---------------- Banners ---------------- */
+function watchRect(g, x, y, src, sw, sh, body) {
+  // Pebble Time-ish body around a 1:1 screenshot
+  const px = 14, py = 26;
+  el('rect', { x: x - px, y: y - py, width: sw + 2 * px, height: sh + 2 * py, rx: 16, fill: body || '#2a2a2c', 'shape-rendering': 'geometricPrecision' }, g);
+  el('rect', { x: x - px - 4, y: y + 30, width: 4, height: 34, rx: 1, fill: body || '#2a2a2c' }, g);
+  el('rect', { x: x + sw + px, y: y + 18, width: 4, height: 28, rx: 1, fill: body || '#2a2a2c' }, g);
+  el('rect', { x: x + sw + px, y: y + 66, width: 4, height: 28, rx: 1, fill: body || '#2a2a2c' }, g);
+  el('rect', { x: x + sw + px, y: y + 114, width: 4, height: 28, rx: 1, fill: body || '#2a2a2c' }, g);
+  el('image', { x, y, width: sw, height: sh, href: src, style: 'image-rendering:pixelated' }, g);
+}
+function watchRound(g, cx, cy, src, d, body) {
+  el('circle', { cx, cy, r: d / 2 + 12, fill: body || '#2a2a2c', 'shape-rendering': 'geometricPrecision' }, g);
+  const id = 'clip' + Math.random().toString(36).slice(2);
+  const cp = el('clipPath', { id }, g); el('circle', { cx, cy, r: d / 2, 'shape-rendering': 'geometricPrecision' }, cp);
+  el('image', { x: cx - d / 2, y: cy - d / 2, width: d, height: d, href: src, 'clip-path': `url(#${id})`, style: 'image-rendering:pixelated' }, g);
+}
+function text(g, x, y, str, size, fill, o) {
+  o = o || {};
+  const t = el('text', { x, y, fill, 'font-size': size, 'font-weight': o.weight || 700,
+    'font-family': o.font || '"Helvetica Neue", "Arial Narrow", sans-serif', 'font-stretch': 'condensed',
+    'letter-spacing': o.ls || 0, 'text-anchor': o.anchor || 'start' }, g);
+  t.textContent = str; return t;
+}
+const SHOT = (p, th, sc) => `screenshots/${p}_${th}_${sc}.png`;
+const BANNERS = [
+  { name: '1 · The app as a frame', note: 'The banner is the app: an orange ruler bezel runs round the whole banner, with the title on a white card in the app\'s blue uppercase. Two light-theme watches on the right.',
+    draw(g) {
+      bezel(g, 0, 0, 720, 320, 28, { rain: [[25, 120, 0], [120, 160, 1], [160, 200, 2], [200, 230, 1], [470, 520, 0]], now: 8, sw: 3, pipLen: 8 });
+      text(g, 56, 132, 'RAININ', 74, C.blue3, { ls: 1 });
+      text(g, 58, 176, 'Rain on the clock.', 26, C.black);
+      text(g, 58, 208, '12 hours ahead, in 5-minute blocks.', 20, C.dgray, { weight: 500 });
+      text(g, 58, 262, 'NO ACCOUNT · NO API KEY', 15, C.cobalt, { ls: 1.5 });
+      watchRect(g, 368, 76, SHOT('basalt', 'light', 'soon'), 144, 168);
+      watchRound(g, 592, 160, SHOT('chalk', 'light', 'raining'), 180);
+    } },
+  { name: '2 · Night', note: 'The dark theme: navy background, white type, and dark-theme screenshots. The rain blocks show up best on this one.',
+    draw(g) {
+      el('rect', { x: 0, y: 0, width: 720, height: 320, fill: C.navy }, g);
+      // a strip of ruler across the bottom, as a motif
+      const strip = el('g', {}, g);
+      bezel(strip, -40, 282, 800, 80, 38, { ring: C.dgray, card: C.navy, rain: [], pips: false, sw: 3 });
+      for (const [x0, x1, c] of [[120, 260, C.blue1], [260, 330, C.blue2], [330, 370, C.blue3], [520, 600, C.blue1]]) {
+        el('rect', { x: x0, y: 283, width: x1 - x0, height: 37, fill: c }, g);
+        el('rect', { x: x0 - 1.5, y: 283, width: 3, height: 37, fill: C.black }, g);
+        el('rect', { x: x1 - 1.5, y: 283, width: 3, height: 37, fill: C.black }, g);
+      }
+      // the "now" sun, two thirds of the way along the leftmost grey bar (x 0..120),
+      // in the app's style: yellow with a black outline, centred in the strip
+      el('circle', { cx: 80, cy: 302.5, r: 38 * 0.36, fill: C.yellow, stroke: C.black, 'stroke-width': 3 * 0.75, 'shape-rendering': 'geometricPrecision' }, g);
+      text(g, 48, 116, 'RAININ', 74, C.white, { ls: 1 });
+      text(g, 50, 160, 'When does the rain start?', 26, C.babyblue);
+      text(g, 50, 192, 'Radar nowcast + 12-hour forecast', 20, C.lgray, { weight: 500 });
+      text(g, 50, 218, 'on a Halcyon-style dial.', 20, C.lgray, { weight: 500 });
+      watchRect(g, 400, 46, SHOT('basalt', 'dark', 'raining'), 144, 168);
+      watchRound(g, 612, 136, SHOT('chalk', 'dark', 'soon'), 180);
+    } },
+  { name: '3 · Line-up', note: 'Plain orange, with the title above three watches side by side: black and white with dithering, colour, and round. It shows platform coverage at a glance, with every screen at 1:1 pixels.',
+    draw(g) {
+      el('rect', { x: 0, y: 0, width: 720, height: 320, fill: C.orange }, g);
+      text(g, 360, 50, 'RAININ', 44, C.black, { anchor: 'middle', ls: 2 });
+      text(g, 360, 76, 'Rain on the clock, for every Pebble', 18, C.black, { anchor: 'middle', weight: 500 });
+      watchRect(g, 78, 118, SHOT('diorite', 'light', 'soon'), 144, 168, '#3a3a3c');
+      watchRect(g, 278, 118, SHOT('basalt', 'light', 'raining'), 144, 168);
+      watchRound(g, 556, 202, SHOT('chalk', 'light', 'later'), 180);
+    } },
+];
+const bannersEl = document.getElementById('banners');
+for (const b of BANNERS) {
+  const card = document.createElement('div'); card.className = 'card'; card.style.marginBottom = '20px';
+  card.innerHTML = `<h3>${b.name}</h3>`;
+  const wrap = document.createElement('div'); wrap.className = 'scroll';
+  const s = svg(720, 320, 1); s.setAttribute('shape-rendering', 'auto'); b.draw(s); s.dataset.export = 'banner-' + b.name[0];
+  wrap.appendChild(s); card.appendChild(wrap);
+  card.appendChild(Object.assign(document.createElement('p'), { textContent: b.note }));
+  bannersEl.appendChild(card);
+}
+
+/* ---------------- Screenshots ---------------- */
+const shotsEl = document.getElementById('shots');
+const PLATS = ['aplite', 'basalt', 'chalk', 'diorite', 'emery', 'flint', 'gabbro'];
+const COLOR = { basalt: 1, chalk: 1, emery: 1, gabbro: 1 };
+for (const p of PLATS) {
+  const sec = document.createElement('div'); sec.style.margin = '14px 0';
+  sec.innerHTML = `<div class="label">${p}</div>`;
+  const row = document.createElement('div'); row.className = 'shots';
+  const list = ['soon', 'raining', 'later', 'clear'].map(s => ['light', s]);
+  if (COLOR[p]) list.push(['dark', 'soon'], ['dark', 'raining'], ['dark', 'later'], ['dark', 'clear']);
+  for (const [th, sc] of list) {
+    const f = document.createElement('figure');
+    const img = new Image(); img.src = SHOT(p, th, sc); img.alt = `${p} ${th} ${sc}`;
+    img.onerror = () => { f.style.opacity = .35; f.querySelector('figcaption').textContent += ' (missing)'; };
+    f.appendChild(img);
+    f.appendChild(Object.assign(document.createElement('figcaption'), { textContent: `${th} · ${sc}` }));
+    row.appendChild(f);
+  }
+  sec.appendChild(row); shotsEl.appendChild(sec);
+}
+
+// ?export=<id> shows just that asset at 1x in the top-left corner, for
+// rendering to PNG with headless Chrome (see export.sh)
+const exportId = new URLSearchParams(location.search).get('export');
+if (exportId) {
+  const node = document.querySelector(`[data-export="${exportId}"]`);
+  document.body.replaceChildren(node);
+  document.documentElement.style.cssText = 'margin:0;padding:0;background:transparent';
+  document.body.style.cssText = 'margin:0;padding:0;background:transparent;overflow:hidden';
+}
+</script>
+</body>
+</html>

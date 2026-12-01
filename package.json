@@ -1,0 +1,91 @@
+{
+  "name": "rainin",
+  "author": "simlic",
+  "version": "1.0.0",
+  "keywords": [
+    "pebble-app"
+  ],
+  "private": true,
+  "dependencies": {},
+  "pebble": {
+    "displayName": "Rainin",
+    "uuid": "5c82eb49-36c7-4562-9c96-ce3328b947e3",
+    "sdkVersion": "3",
+    "enableMultiJS": true,
+    "targetPlatforms": [
+      "aplite",
+      "basalt",
+      "chalk",
+      "diorite",
+      "emery",
+      "flint",
+      "gabbro"
+    ],
+    "capabilities": [
+      "location",
+      "configurable"
+    ],
+    "usesPermissions": [
+      "Location",
+      {
+        "name": "Internet",
+        "parameters": {
+          "domains": [
+            "imn-rust-lb.infoplaza.io",
+            "api.open-meteo.com",
+            "geocoding-api.open-meteo.com"
+          ]
+        }
+      }
+    ],
+    "watchapp": {
+      "watchface": false
+    },
+    "messageKeys": [
+      "REQUEST",
+      "RAIN_START",
+      "RAIN_DATA",
+      "ERROR",
+      "SUNRISE",
+      "SUNSET",
+      "THEME_MODE",
+      "LOCATION_MODE",
+      "LOCATION_NAME"
+    ],
+    "resources": {
+      "media": [
+        {
+          "menuIcon": true,
+          "type": "bitmap",
+          "name": "IMAGE_MENU_ICON",
+          "file": "menu_icon.png"
+        },
+        {
+          "type": "raw",
+          "name": "ICON_SUNNY",
+          "file": "Pebble_50x50_Sunny_day.pdc"
+        },
+        {
+          "type": "raw",
+          "name": "ICON_MOON",
+          "file": "Pebble_50x50_Moon.pdc"
+        },
+        {
+          "type": "raw",
+          "name": "ICON_LIGHT_RAIN",
+          "file": "Pebble_50x50_Light_rain.pdc"
+        },
+        {
+          "type": "raw",
+          "name": "ICON_HEAVY_RAIN",
+          "file": "Pebble_50x50_Heavy_rain.pdc"
+        },
+        {
+          "type": "raw",
+          "name": "ICON_GENERIC",
+          "file": "Pebble_50x50_Generic_weather.pdc"
+        }
+      ]
+    }
+  }
+}
