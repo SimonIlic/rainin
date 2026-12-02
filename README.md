@@ -41,6 +41,9 @@ and the center card tells you when rain starts or stops.
   line with the card's outline.
 - **Platforms:** aplite, basalt, chalk, diorite, emery, flint, gabbro.
 
+## Download
+Available at the Pebble Appstore: https://apps.repebble.com/f6f8936b747d47f0bc9a195b
+
 ## Build
 
 ```bash
